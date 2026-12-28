@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: nil; -*-
 ;;(require 'sequential-command)
 (use-package sequential-command
   :ensure

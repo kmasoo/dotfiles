@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: nil; -*-
 
 ;; 指定できる色指定の一覧はM-x list-colors-displayで確認できる
 ;; カスタマイズしたテーマファイルは、M-x customize-create-themeを実行しても作成できる。

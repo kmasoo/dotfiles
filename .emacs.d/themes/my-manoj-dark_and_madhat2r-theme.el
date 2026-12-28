@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: nil; -*-
 (deftheme my-manoj-dark_and_madhat2r
   "Created 2018-10-01.")
 

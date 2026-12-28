@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: nil; -*-
 
 ;; Magitを起動（M-x magit-status）してから、操作コマンドを入力する
 ;; C-x g	Magitを起動

@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: nil; -*-
 ;; SKK 使いの人への注意: dired-x を load すると、通常 skk の起動キーに使われている
 ;; C-x C-j が dired-jump に奪われてしまいます。 これを避けるには、フックを使って 
 

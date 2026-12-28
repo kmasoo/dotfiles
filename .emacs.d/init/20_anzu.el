@@ -1,3 +1,4 @@
+;;; -*- lexical-binding: nil; -*-
 
 ;; 常に有効にしたい方は以下のように global-anzu-modeを有効にしてください
 ;; anzu-mode-ligterはモードラインに表示されるマイナーモード名です. 常に anzu-modeを
