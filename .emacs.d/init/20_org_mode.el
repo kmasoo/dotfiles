@@ -62,61 +62,64 @@
 ;; org 設定
 ;;--------------------------------------------------------------------------
 (use-package org
-  :ensure
-  :config
-  (add-to-list 'auto-mode-alist '("\\.org$" . org-mode))
-  (setq org-log-done t)
-  ;; org-modeでの強調表示を可能にする
-  (add-hook 'org-mode-hook 'turn-on-font-lock)
-  ;; 見出しの余分な*を消す
-  (setq org-hide-leading-stars t)
-  ;; org-default-notes-fileのディレクトリ
-  (setq org-directory "~/Dropbox/prj/documents/org/")
-  ;; org-default-notes-fileのファイル名
-  (setq org-default-notes-file "captured.org")
-  :mode (("\\.txt$" . org-mode))
-  :bind (
-  ("C-c l" . org-store-link)
-  ("C-c a" . org-agenda)
-  ("C-c b" . org-iswitchb)
-  ("C-c c" . org-capture)
-  ("C-c r" . org-remember))
+  :ensure t
   :init
-  ;; 保存先（もっとうまく書けたらいいのになぁ）
-  (setq my-org-directory "~/Dropbox/prj/documents/org/")
-  (setq my-org-agenda-directory "~/Dropbox/prj/documents/org/")
-  (setq my-org-default-notes-file "~/Dropbox/prj/documents/org/captured.org") ;; org-captureしたときのとりあえずの保存先
-  :config
-  ;; 基本設定
-  ;; Hide the first N-1 stars in a headline : nil --> t
-  (setq org-hide-leading-stars t)
-  ;; RET will follow the link : nil --> t
-  (setq org-return-follows-link t)
-
+  ;; Org関連ファイルの保存先を ~/.emacs.d/documents/org/ に統一
+  (setq my-org-directory
+        (expand-file-name "documents/org/" user-emacs-directory))
+  (setq my-org-agenda-directory my-org-directory)
+  (setq my-org-default-notes-file
+        (expand-file-name "captured.org" my-org-directory))
   (setq org-directory my-org-directory)
-  (setq org-agenda-files (list my-org-directory my-org-agenda-directory))
-  ;; Default target for storing notes : "~/.notes" --> "captured.org"
   (setq org-default-notes-file my-org-default-notes-file)
 
+  :bind
+  (("C-c l" . org-store-link)
+   ("C-c a" . org-agenda)
+   ("C-c b" . org-switchb)
+   ("C-c c" . org-capture))
 
-;;--------------------------------------------------------------------------
+  :config
+  ;; 基本設定
+  (setq org-log-done 'time)
+  (setq org-hide-leading-stars t)
+  (setq org-return-follows-link t)
+  (add-hook 'org-mode-hook #'turn-on-font-lock)
+
+  ;; Agenda対象
+  (setq org-agenda-files (list my-org-agenda-directory))
+
+  ;; 画像表示
+  (setq org-image-actual-width 256)
+
 ;; org-capture setting
 ;;--------------------------------------------------------------------------
 
   ;;ファイルパスの設定
-  (setq listfile "~/Dropbox/prj/documents/org/list.org")
+  (setq listfile (expand-file-name "list.org" my-org-directory))
 
   (setq org-capture-templates
-      '(
-	("a" "あっと思ったことを さっとφ(..)メモする" entry (file+headline "" "MEMO") "* %U%?\n\n%a\n%F\n" :empty-lines 1)
-	("n" "ノートブック" entry (file+headline "" "NOTE") "* %?\n   Entered on %U" :empty-lines 1 :jump-to-captured 1)
-	("p" "ぱっと 読み返したいと思ったとき" plain (file+headline "" "PLAIN") "%?" :empty-lines 1 :jump-to-captured 1 :unnarrowed 1)
-	("t" "とりあえず 仕事(TODO)を放り込む" entry (file+headline "" "GTD") "** TODO %T %?\n   Entered on %U    %i\n" :empty-lines 1)
-        ("s" "タスク（スケジュールあり）" entry (file+headline "" "Tasks")  "** TODO %? \n   SCHEDULED: %^t \n")
-        ("l" "やりたいこと" checkitem (file+headline listfile "やりたいこと") "[ ] %? \n")
-        ("b" "欲しいもの" checkitem (file+headline listfile "欲しいもの")  "[ ] %? \n")
-        ("g" "行きたいところ" checkitem (file+headline listfile "行きたいところ") "[ ] %? \n")
-	))
+        `(("a" "あっと思ったことを さっとφ(..)メモする"
+           entry (file+headline ,my-org-default-notes-file "MEMO")
+           "* %U%?\n\n%a\n%F\n" :empty-lines 1)
+          ("n" "ノートブック"
+           entry (file+headline ,my-org-default-notes-file "NOTE")
+           "* %?\n   Entered on %U" :empty-lines 1 :jump-to-captured 1)
+          ("p" "ぱっと 読み返したいと思ったとき"
+           plain (file+headline ,my-org-default-notes-file "PLAIN")
+           "%?" :empty-lines 1 :jump-to-captured 1 :unnarrowed 1)
+          ("t" "とりあえず 仕事(TODO)を放り込む"
+           entry (file+headline ,my-org-default-notes-file "GTD")
+           "** TODO %T %?\n   Entered on %U    %i\n" :empty-lines 1)
+          ("s" "タスク（スケジュールあり）"
+           entry (file+headline ,my-org-default-notes-file "Tasks")
+           "** TODO %? \n   SCHEDULED: %^t \n")
+          ("l" "やりたいこと" checkitem
+           (file+headline ,listfile "やりたいこと") "[ ] %? \n")
+          ("b" "欲しいもの" checkitem
+           (file+headline ,listfile "欲しいもの") "[ ] %? \n")
+          ("g" "行きたいところ" checkitem
+           (file+headline ,listfile "行きたいところ") "[ ] %? \n")))
 
 ;;--------------------------------------------------------------------------
 ; メモをC-M-^一発で見るための設定(必要ないかも)
@@ -129,7 +132,7 @@
       (let ((buffer (get-buffer file)))
         (switch-to-buffer buffer)
         (message "%s" file))
-    (find-file (concat "~/Dropbox/prj/documents/org/" file))))
+    (find-file (expand-file-name file my-org-directory))))
 (global-set-key (kbd "C-M-^") '(lambda () (interactive)
                                  (show-org-buffer "captured.org")))
 
@@ -235,6 +238,6 @@
   :ensure t
   :init
   :config
-  (setq-default org-download-image-dir "~/Dropbox/prj/documents/org/image")
+  (setq org-download-image-dir (expand-file-name "image" my-org-directory))
 
   )

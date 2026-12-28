@@ -8,7 +8,6 @@
 ;; MELPA-stableを追加
 (add-to-list 'package-archives '("melpa-stable" . "https://stable.melpa.org/packages/") t)
 ;; Orgを追加
-(add-to-list 'package-archives '("org" . "http://orgmode.org/elpa/") t)
 ;; 初期化
 (package-initialize)
 
@@ -23,16 +22,23 @@
 (use-package init-loader
   :ensure t
   :config
-  ;; デーモン起動の場合は、最初のフレーム（ウィンドウ）が作成された時に設定をロードする
-  ;; これにより "Fontset ‘tty’ does not exist" エラーを回避し、GUI設定を正しく反映させる
+  ;; デーモン起動時は最初のフレーム作成時に一度だけ設定をロードする
+  ;; GUIフレームで設定を読み込み、再実行を防ぐためフックを解除する
   (if (daemonp)
-      (add-hook 'after-make-frame-functions
-                (lambda (frame)
-                  (with-selected-frame frame
-                    (init-loader-load "~/.emacs.d/init"))))
+      (progn
+        (defun my/init-loader-load-on-first-frame (frame)
+          ;; GUIフレームが作成されるまでフックを維持する
+          (when (display-graphic-p frame)
+            (remove-hook 'after-make-frame-functions
+                         #'my/init-loader-load-on-first-frame)
+            (with-selected-frame frame
+              (init-loader-load
+               (expand-file-name "init" user-emacs-directory)))))
+        (add-hook 'after-make-frame-functions
+                  #'my/init-loader-load-on-first-frame))
     (setq init-loader-show-log-after-init nil) ; ログを表示しない設定
     ;; 通常起動の場合は即座にロード
-    (init-loader-load "~/.emacs.d/init")))
+    (init-loader-load (expand-file-name "init" user-emacs-directory))))
 ;;----------------------------------------------------------------------
 ;; server / emacsclient 設定
 ;;----------------------------------------------------------------------

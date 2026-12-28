@@ -3,7 +3,6 @@
 ;;---------------------------------------------------------------------- 
 (use-package grep
 ;;(require 'grep)
-:ensure t
 :config
 (setq grep-command-before-query "grep -nH -r -e ")
 (defun grep-default-command ()

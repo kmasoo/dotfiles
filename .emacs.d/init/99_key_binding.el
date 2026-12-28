@@ -11,6 +11,6 @@
 (define-key global-map (kbd "C-t") 'other-window)              ; window分割、移動
 (define-key global-map (kbd "M-C-g") 'grep)                 ; grep
 (define-key global-map (kbd "C-[ M-C-g") 'goto-line)        ; 指定行へ移動
-(define-key global-map (kbd "C-c l") 'toggle-truncate-lines);折り返しトグルコマンド
+(define-key global-map (kbd "C-c w") 'toggle-truncate-lines) ; 折り返しトグル
 
 

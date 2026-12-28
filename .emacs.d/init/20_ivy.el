@@ -76,7 +76,7 @@
   :ensure t
   :diminish yas-minor-mode
   :config
-  (setq yas-snippet-dirs '("~/.emacs.d/yasnippets" "~/.emacs.d/mysnippets"))
+  (setq yas-snippet-dirs (list (expand-file-name "documents/yasnippets" user-emacs-directory)))
   (yas-global-mode 1))
 
 (use-package neotree
@@ -92,7 +92,11 @@
   :config
   (setq dumb-jump-force-searcher 'rg)    ;; ripgrepを使用
   (setq dumb-jump-selector 'ivy)
-  (dumb-jump-mode 1))
+  (dumb-jump-mode 1)
+  (define-key dumb-jump-mode-map (kbd "M-C-g") nil)
+  (let ((map (cdr (assq 'dumb-jump-local-mode minor-mode-map-alist))))
+    (when (keymapp map)
+      (define-key map (kbd "M-C-g") nil))))
 
 ;; --- 5. Ivy-rich (見た目の拡張) ---
 (use-package ivy-rich

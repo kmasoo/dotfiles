@@ -19,7 +19,6 @@
 ;; 対応できます.
 
 (use-package anzu
-;;(require 'anzu)
   :ensure t
   :init
   (global-anzu-mode +1)

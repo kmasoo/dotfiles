@@ -1,17 +1,3 @@
-
-;;auto-package-updateでemacsのパッケージのアップデートを自動化する
-;;(add-to-list 'load-path "/path/to/auto-package-update")
-
-(use-package auto-package-update
-;;(require 'auto-package-update)
-  :ensure t
-  :config
- (setq auto-package-update-interval 2)
- (setq auto-package-update-delete-old-versions t)
-  (add-hook 'auto-package-update-before-hook
-            (lambda () (message "I will update packages now"))))
-;;  (save-window-excursion
-    ;;                (auto-package-update-now))
-
-
-
+;; パッケージの自動更新は行わず、必要なときに手動更新する。
+;; 手動更新: M-x package-list-packages を実行し、U → x
+;; auto-package-update パッケージ自体は削除せず保持する。

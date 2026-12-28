@@ -28,19 +28,33 @@
         initial-frame-alist))
 (setq default-frame-alist initial-frame-alist)
 
-;; ==========================================================
-;; 2. フォント設定 (白源 / HackGen)
-;; ==========================================================
-;; デフォルトフォントに白源 (HackGen) を設定
-(set-face-attribute 'default nil
-                    :family "HackGen"
-                    :height 135)
+;; =============================================================================
+;; フォント設定：HackGen Console NF（白源・完全固定ピッチ）
+;; =============================================================================
+(defun my/apply-hackgen-font ()
+  "HackGen Console NF を指定して英数・日本語を完全な等幅（固定ピッチ）にする"
+  (interactive)
+  (let ((font-name "HackGen Console NF")
+        (font-size 120)) ; 110 = 11pt相当（お好みに合わせて 100 や 120 に変更）
 
-;; 日本語・カタカナにも白源を割り当て
-(let ((fontset (frame-parameter nil 'font)))
-  (set-fontset-font fontset 'japanese-jisx0208 (cons "HackGen" "iso10646-1"))
-  (set-fontset-font fontset 'japanese-jisx0212 (cons "HackGen" "iso10646-1"))
-  (set-fontset-font fontset 'katakana-jisx0201 (cons "HackGen" "iso10646-1")))
+    ;; 1. 基本となる標準フェイスおよび固定ピッチフェイスに指定
+    (set-face-attribute 'default nil :family font-name :height font-size)
+    (set-face-attribute 'fixed-pitch nil :family font-name :height font-size)
+
+    ;; 2. 日本語（かな・漢字）およびラテン文字も font-spec で等幅指定
+    (let ((spec (font-spec :family font-name)))
+      (set-fontset-font t 'japanese-jisx0208 spec)
+      (set-fontset-font t 'katakana-jisx0201 spec)
+      (set-fontset-font t 'latin spec))))
+
+;; 起動時および GUI/emacsclient の新規フレーム生成時に自動適用
+(if (daemonp)
+    (add-hook 'after-make-frame-functions
+              (lambda (frame)
+                (with-selected-frame frame (my/apply-hackgen-font))))
+  (my/apply-hackgen-font))
+
+
 
 ;; ==========================================================
 ;; 3. フレーム・UIの外観設定
